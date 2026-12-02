@@ -20,13 +20,13 @@
         <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Ετήσιος προϋπολογισμός</h1></div>
         <span class="status-pill">Ενεργό έτος</span>
       </div>
-      <div class="summary-grid">
+      <div class="company-controls"><label>Εταιρεία <select id="companySelect"></select></label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div><div class="summary-grid">
         <article class="summary-card"><span>Διαθέσιμα μετρητά</span><strong id="annualCash">3.364,00 €</strong></article>
         <article class="summary-card"><span>Διαθέσιμη πίστωση</span><strong id="annualCredit">13.456,00 €</strong></article>
         <article class="summary-card total-card"><span>Συνολικό ετήσιο υπόλοιπο</span><strong id="annualTotal">16.820,00 €</strong></article>
       </div>
       <div class="section-title"><div><p class="eyebrow">ΠΕΡΙΟΔΟΙ</p><h2>Επιλογή τριμήνου</h2></div></div>
-      <div class="quarter-grid" id="quarterGrid"></div>
+      <div class="quarter-grid" id="quarterGrid"></div><div class="category-grid"><article class="summary-card"><span>Υλικά · διαθέσιμο έτους</span><strong id="annualMaterials"></strong></article><article class="summary-card"><span>Εργασία · διαθέσιμο έτους</span><strong id="annualLabor"></strong></article></div><div class="summary-card stats"><h2>Στατιστικά φορέων</h2><button id="addFund" class="secondary-button">＋ Νέος φορέας</button><p>Ποσοστό του αρχικού ετήσιου προϋπολογισμού (16.820 €)</p><div id="fundStats"></div></div>
       <p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
     </section>
 
@@ -56,7 +56,7 @@
       <div id="expenseList" class="expense-list"></div>
       <div class="finalize-panel">
         <div><h2>Οριστικοποίηση τριμήνου</h2><p>Πριν το κλείσιμο θα δεις τα υπόλοιπα και τη μεταφορά τους στο επόμενο τρίμηνο.</p></div>
-        <button id="finalizeButton" class="secondary-button">Έλεγχος και οριστικοποίηση</button>
+        <button id="finalizeButton" class="secondary-button">Έλεγχος και οριστικοποίηση</button><button id="undoQuarterButton" class="secondary-button hidden">Αναίρεση κλεισίματος</button>
       </div>
     </section>
   </main>
@@ -71,10 +71,10 @@
         <label>Ημερομηνία<input id="expenseDate" type="date" required></label>
       </div>
       <label>Τρόπος πληρωμής<select id="paymentType"><option value="cash">Μετρητά</option><option value="credit">Επί πιστώσει</option></select></label>
-      <label>Φωτογραφία παραστατικού (από συλλογή)<input id="receipt" type="file" accept="image/*"></label>
+      <label>Φορέας<select id="fundSelect"></select></label><label>Φωτογραφία παραστατικού (από συλλογή)<input id="receipt" type="file" accept="image/*"></label>
       <label>Σημειώσεις <span class="optional">(προαιρετικό)</span><textarea id="notes" rows="2" placeholder="Πρόσθετες πληροφορίες"></textarea></label>
-      <div class="dialog-actions"><button type="button" class="secondary-button" data-close="expenseDialog">Ακύρωση</button><button type="submit" class="primary-button">Αποθήκευση δαπάνης</button></div>
-      <p class="small-note">Σε αυτή την πρώτη δοκιμαστική έκδοση, τα δεδομένα αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
+      <div id="projectionBox" class="projection"></div><div class="dialog-actions"><button type="button" class="secondary-button" data-close="expenseDialog">Ακύρωση</button><button type="submit" class="primary-button">Αποθήκευση ως πρόχειρη</button></div>
+      <p class="small-note">Στη δοκιμαστική έκδοση, τα δεδομένα αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
     </form>
   </dialog>
 
@@ -88,7 +88,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status"></div>
-  <footer>HN Manager · Πρώτη δοκιμαστική έκδοση</footer>
+  <footer>HN Manager · Ver. 2 · Δοκιμαστική έκδοση</footer>
   <script src="app.js"></script>
 </body>
 </html>
