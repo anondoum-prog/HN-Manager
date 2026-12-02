@@ -5,28 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b45">
   <title>HN Manager</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-mark">HN</div>
-    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση · Ver. 6</span></div>
+    <div class="brand-mark"><svg viewBox="0 0 100 110" aria-label="HN Manager"><g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="12" y="5" width="76" height="70" rx="7"/><path d="M25 17 V63 M25 40 H50 M50 63 V17 L75 63 V17"/></g><text x="50" y="91" font-size="9" letter-spacing="2" text-anchor="middle" fill="currentColor">MANAGER</text></svg></div>
+    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση · Ver. 7 Draft</span></div>
     <div id="companyBar" class="company-bar hidden"><label>Εταιρεία <select id="companySelect"></select></label><button id="companySettings" type="button">⚙</button></div><div class="year-control"><label for="yearSelect">Έτος</label><select id="yearSelect"></select></div>
   </header>
 
   <main class="shell">
-    <section id="companiesView"><h1>Επιλογή εταιρείας</h1><div id="companyList"></div><button id="newCompany" class="primary-button">＋ Νέα εταιρεία</button></section><nav id="navigation" class="hidden"><button data-page="home">Επισκόπηση προϋπολογισμού</button><button data-page="expenses">Δαπάνες</button><button data-page="stats">Στατιστικά</button><button data-page="funds">Φορείς</button><button data-page="ales">ΑΛΕ</button><button data-page="allocations">Κατανομές</button><button data-page="balances">Υπόλοιπα</button></nav><section id="otherView" class="hidden"><h1 id="otherTitle"></h1><div id="otherContent"></div></section><section id="homeView" class="hidden">
+    <section id="companiesView"><div class="welcome-logo"><svg viewBox="0 0 100 110" aria-label="HN Manager"><g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="12" y="5" width="76" height="70" rx="7"/><path d="M25 17 V63 M25 40 H50 M50 63 V17 L75 63 V17"/></g><text x="50" y="91" font-size="9" letter-spacing="2" text-anchor="middle" fill="currentColor">MANAGER</text></svg></div><h1>Καλώς ήρθατε</h1><p>Επιλέξτε την εταιρεία που θέλετε να διαχειριστείτε.</p><div id="companyList"></div><button id="newCompany" class="primary-button">＋ Νέα εταιρεία</button></section><nav id="navigation" class="hidden"><button data-page="home">Επισκόπηση προϋπολογισμού</button><button data-page="expenses">Δαπάνες</button><button data-page="stats">Στατιστικά</button><button data-page="registries">Μητρώα</button><button data-page="folders">Φάκελοι</button><button data-page="balances">Υπόλοιπα</button></nav><section id="otherView" class="hidden"><h1 id="otherTitle"></h1><div id="otherContent"></div></section><section id="homeView" class="hidden">
       <div class="page-heading">
         <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Επισκόπηση προϋπολογισμού</h1></div>
         <span class="status-pill">Ενεργό έτος</span>
       </div>
-      <div class="hidden"><div class="company-controls"><label>Εταιρεία </label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div></div><h2 id="companyHeading"></h2><div id="annualBreakdown" class="category-grid"></div><div class="summary-grid hidden">
+      <div class="hidden"><div class="company-controls"><label>Εταιρεία </label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div></div><h2 id="companyHeading"></h2><div id="annualHero"></div><div id="annualBreakdown" class="category-grid"></div><div class="summary-grid hidden">
         <article class="summary-card"><span>Διαθέσιμα μετρητά</span><strong id="annualCash">3.364,00 €</strong></article>
         <article class="summary-card"><span>Διαθέσιμη πίστωση</span><strong id="annualCredit">13.456,00 €</strong></article>
         <article class="summary-card total-card"><span>Συνολικό ετήσιο υπόλοιπο</span><strong id="annualTotal">16.820,00 €</strong></article>
       </div>
       <div class="section-title"><div><p class="eyebrow">ΠΕΡΙΟΔΟΙ</p><h2>Επιλογή τριμήνου</h2></div></div>
-      <div class="quarter-grid" id="quarterGrid"></div><div class="hidden"><span id="annualMaterials"></span><span id="annualLabor"></span><button id="addFund"></button><div id="fundStats"></div></div><p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
+      <div class="quarter-grid" id="quarterGrid"></div><div class="hidden"><span id="annualMaterials"></span><span id="annualLabor"></span><button id="addFund"></button><div id="fundStats"></div></div><div id="homePending"></div><p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
     </section>
 
     <section id="quarterView" class="hidden">
@@ -87,7 +87,7 @@
   </dialog>
 
   <dialog id="detailDialog"><h2>Στοιχεία δαπάνης</h2><div id="detailContent"></div><button class="secondary-button" data-close="detailDialog">Κλείσιμο</button></dialog><div id="toast" class="toast" role="status"></div>
-  <footer>HN Manager · Ver. 6 · Δοκιμαστική έκδοση</footer>
-  <script src="app.js?v=6"></script>
+  <footer>HN Manager · Ver. 7 Draft · Δοκιμαστική έκδοση</footer>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
