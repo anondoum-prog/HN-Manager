@@ -1,6 +1,7 @@
 const MATERIALS = 2960, LABOR = 1245;
 const QUARTERS = ["Α","Β","Γ","Δ"];
 const STORAGE_KEY = "hn-manager-v2";
+let currentPage = "homeView", otherPage = "expenses";
 let db = loadDB(), activeQuarter = 0, activeCategory = "materials";
 
 const $ = id => document.getElementById(id);
@@ -49,7 +50,8 @@ function paintAnnual(){
 }
 function initYears(){
   const sel=$("yearSelect"), current=new Date().getFullYear();
-  for(let y=current-2;y<=current+3;y++){const o=document.createElement("option");o.value=y;o.textContent=y;sel.append(o)}
+  const existingYears=db.companies.flatMap(c=>Object.keys(c.years).map(Number));
+  for(let y=Math.min(2024,current-2,...existingYears);y<=Math.max(2032,current+6,...existingYears);y++){const o=document.createElement("option");o.value=y;o.textContent=y;sel.append(o)}
   sel.value=current;
   if(!company().years[current]) company().years[current]=blankYear(current);
   save();
@@ -94,7 +96,7 @@ function renderQuarter(){
     if(!e.status)e.status="posted";
     const status=e.status==="draft"?"Πρόχειρη":e.status==="reversed"?"Αναιρεμένη":"Οριστικοποιημένη";
     row.innerHTML=`<div class="expense-main"><b class="category-tag ${e.category}">${category.toUpperCase()}</b><strong>${escapeHTML(e.description)}</strong><span>${category} · ${payment} · ${escapeHTML(e.date)} · ${status} · ${escapeHTML(e.fund||"Χωρίς φορέα")}${e.notes?" · "+escapeHTML(e.notes):""}${e.receiptName?" · 📎 "+escapeHTML(e.receiptName):""}</span></div><div class="expense-amount">${fmt(e.amount)}</div><button class="text-button" data-view="${e.id}">Προβολή</button><div class="expense-actions"><button class="text-button" data-edit="${e.id}">Επεξεργασία</button>${e.status==="draft"?`<button class="text-button" data-post="${e.id}">Οριστικοποίηση</button>`:e.status==="posted"?`<button class="text-button" data-undo="${e.id}">Αναίρεση</button>`:""}<button class="text-button" data-delete="${e.id}">Διαγραφή</button></div>`;
-    if(q.closed)row.querySelector(".expense-actions").remove();else if((!e.status||e.status==="posted"))row.querySelectorAll("[data-edit],[data-delete]").forEach(b=>b.remove());
+    if(q.closed)row.querySelector(".expense-actions").remove();
     list.append(row);
   });
   list.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>viewExpense(b.dataset.view));
@@ -116,6 +118,9 @@ function openExpense(category,id=null){
     $("expenseDate").value=e.date;$("paymentType").value=e.payment;$("notes").value=e.notes||"";
     activeCategory=e.category;$("fundSelect").value=e.fund||"";
   }
+  $("expenseCategory").value=activeCategory;
+  const posted=id&&q.expenses.find(x=>x.id===id)?.status!=="draft";
+  $("draftButton").hidden=!!posted;$("postButton").textContent=posted?"Επιβεβαίωση αλλαγών":"Οριστικοποίηση";
   $("expenseDialog").showModal();renderProjection();
 }
 function editExpense(id){const e=yearData().quarters[activeQuarter].expenses.find(x=>x.id===id);if(e)openExpense(e.category,id)}
@@ -142,10 +147,10 @@ function saveExpense(ev){
   ev.preventDefault();const q=yearData().quarters[activeQuarter];if(q.closed)return;
   const id=$("expenseId").value, file=$("receipt").files[0];
   const existing=id?q.expenses.find(x=>x.id===id):null;
-  const e={id:id||crypto.randomUUID(),description:$("description").value.trim(),amount:Number($("amount").value),date:$("expenseDate").value,payment:$("paymentType").value,category:activeCategory,fund:$("fundSelect").value,notes:$("notes").value.trim(),receiptName:file?file.name:(existing?.receiptName||""),status:existing?.status||"draft"};
+  const e={id:id||crypto.randomUUID(),description:$("description").value.trim(),amount:Number($("amount").value),date:$("expenseDate").value,payment:$("paymentType").value,category:activeCategory,fund:$("fundSelect").value,notes:$("notes").value.trim(),receiptName:file?file.name:(existing?.receiptName||""),status:ev.submitter?.value==="posted"?"posted":"draft"};
   if(!e.description||!e.date||!Number.isFinite(e.amount)||e.amount<=0)return;
-  if(existing&&existing.status!=="draft")return;if(existing)Object.assign(existing,e);else q.expenses.push(e);
-  recalcQuarter(q);save();$("expenseDialog").close();renderQuarter();paintAnnual();toast("Η δαπάνη αποθηκεύτηκε.");
+  if(existing&&existing.status!=="draft")e.status="posted";if(existing)Object.assign(existing,e);else q.expenses.push(e);
+  rebuild(yearData());save();$("expenseDialog").close();refreshExpenses();toast(e.status==="posted"?"Η δαπάνη οριστικοποιήθηκε.":"Η δαπάνη αποθηκεύτηκε.");
 }
 function projectedBalances(q, candidate){
   const copy=JSON.parse(JSON.stringify(q));
@@ -157,21 +162,21 @@ function projectedBalances(q, candidate){
   recalcQuarter(copy);return copy.balances;
 }
 function simulate(e){const y=JSON.parse(JSON.stringify(yearData()));const q=y.quarters[activeQuarter];const ix=q.expenses.findIndex(x=>x.id===e.id);if(ix>=0)q.expenses[ix]={...e,status:"posted"};else q.expenses.push({...e,status:"posted"});rebuild(y);return y}
-function projectionHTML(e){const y=simulate(e);return `<h3>Προβλεπόμενα · Τρίμηνο</h3>${balanceCards(y.quarters[activeQuarter].balances)}<h3>Προβλεπόμενα · Έτος</h3>${balanceCards(annualBreakdown(y))}`}
+function projectionHTML(e){const y=simulate(e);return `<h3>Προβλεπόμενα · Τρίμηνο</h3>${balanceCards(y.quarters[activeQuarter].balances,[e.category])}<h3>Προβλεπόμενα · Έτος</h3>${balanceCards(annualBreakdown(y),[e.category])}`}
 function renderProjection(){const amount=Number($("amount").value);$("projectionBox").innerHTML=amount>0?projectionHTML({id:$("expenseId").value||"preview",amount,payment:$("paymentType").value,category:activeCategory}):"Συμπλήρωσε ποσό για την πρόβλεψη."}
-function projectionText(q,e){const y=simulate(e);return ["Τρίμηνο", "Έτος"].map((n,i)=>{const b=i?annualBreakdown(y):y.quarters[activeQuarter].balances;return n+": "+["materials","labor"].map(c=>(c==="materials"?"Υλικά":"Εργασία")+" "+["cash","credit"].map(t=>fmt(Math.max(0,b[c][t]))+(b[c][t]<0?" (οφειλή "+fmt(-b[c][t])+")":"")).join(" / ")).join(" · ")}).join("\n")}
+function projectionText(q,e){const y=simulate(e);return ["Τρίμηνο", "Έτος"].map((n,i)=>{const b=i?annualBreakdown(y):y.quarters[activeQuarter].balances;return n+": "+[e.category].map(c=>(c==="materials"?"Υλικά":"Εργασία")+" "+["cash","credit"].map(t=>fmt(Math.max(0,b[c][t]))+(b[c][t]<0?" (οφειλή "+fmt(-b[c][t])+")":"")).join(" / ")).join(" · ")}).join("\n")}
 function postExpense(id){
  const q=yearData().quarters[activeQuarter],e=q.expenses.find(x=>x.id===id);if(!e||q.closed)return;
- if(!confirm("Οριστικοποίηση δαπάνης;\n"+projectionText(q,e)))return; e.status="posted";rebuild(yearData());save();renderQuarter();paintAnnual();toast("Η δαπάνη οριστικοποιήθηκε.");
+ if(!confirm("Οριστικοποίηση δαπάνης;\n"+projectionText(q,e)))return; e.status="posted";rebuild(yearData());save();refreshExpenses();toast("Η δαπάνη οριστικοποιήθηκε.");
 }
 function undoExpense(id){
  const q=yearData().quarters[activeQuarter],e=q.expenses.find(x=>x.id===id);if(!e||q.closed)return;
  if(!confirm("Να αναιρεθεί η οριστικοποίηση αυτής της δαπάνης; Θα επιστρέψει στα πρόχειρα."))return;
- e.status="draft";rebuild(yearData());save();renderQuarter();paintAnnual();toast("Η οριστικοποίηση αναιρέθηκε.");
+ e.status="draft";rebuild(yearData());save();refreshExpenses();toast("Η οριστικοποίηση αναιρέθηκε.");
 }
 function deleteExpense(id){
   if(!confirm("Να διαγραφεί αυτή η δαπάνη;"))return;
-  const q=yearData().quarters[activeQuarter];if(q.closed||q.expenses.find(e=>e.id===id)?.status!=="draft")return;q.expenses=q.expenses.filter(e=>e.id!==id);recalcQuarter(q);save();renderQuarter();paintAnnual();toast("Η δαπάνη διαγράφηκε.");
+  const q=yearData().quarters[activeQuarter];if(q.closed)return;q.expenses=q.expenses.filter(e=>e.id!==id);recalcQuarter(q);save();refreshExpenses();toast("Η δαπάνη διαγράφηκε.");
 }
 function canClose(){const qs=yearData().quarters,q=qs[activeQuarter];if(q.closed)return false;if(qs.slice(0,activeQuarter).some(x=>!x.closed)){alert("Κλείσε πρώτα τα προηγούμενα τρίμηνα.");return false}if(q.expenses.some(e=>e.status==="draft")){alert("Οριστικοποίησε ή διέγραψε πρώτα τις πρόχειρες δαπάνες.");return false}return true}
 function finalizePreview(){if(!canClose())return;const q=yearData().quarters[activeQuarter];let lost=0,rows="";for(const c of ["materials","labor"])for(const t of ["cash","credit"]){const v=q.balances[c][t],transfer=activeQuarter===3?0:activeQuarter===2?Math.min(0,v):v;if(activeQuarter===2)lost+=Math.max(0,v);rows+=`<tr><td>${c==="materials"?"Υλικά":"Εργασία"} / ${t==="cash"?"Μετρητά":"Πίστωση"}</td><td>${fmt(v)}</td><td>${fmt(transfer)}</td></tr>`}$("finalizeIntro").textContent="Έλεγχος "+qName(activeQuarter);$("finalizeDetails").innerHTML=`<table class="review-table"><tr><th>Κατηγορία</th><th>Υπόλοιπο</th><th>Μεταφορά</th></tr>${rows}</table><p>Πλεόνασμα που χάνεται: ${fmt(lost)}</p>`;$("previewAnnualTotal").textContent=fmt(sumAnnual().total-lost);$("finalizeDialog").showModal()}
@@ -191,10 +196,16 @@ $("yearSelect").addEventListener("change",()=>{if(!company().years[$("yearSelect
 $("addCompany").onclick=()=>{const name=prompt("Όνομα εταιρείας")?.trim();if(!name)return;const id=crypto.randomUUID();db.companies.push({id,name,funds:[],years:{}});db.active=id;renderHome();save()};$("companySelect").onchange=()=>{db.active=$("companySelect").value;renderHome();save()};$("addFund").onclick=()=>{const f=prompt("Όνομα φορέα")?.trim();if(f&&!company().funds.includes(f)){company().funds.push(f);save();stats()}};initYears();showCompanies();
 
 function annualBreakdown(y){const b={materials:{cash:0,credit:0},labor:{cash:0,credit:0}};y.quarters.forEach((q,i)=>{if(!q.closed||i===3)for(const c of ["materials","labor"])for(const t of ["cash","credit"])b[c][t]+=q.balances[c][t]});return b}
-function balanceCards(b){return ["materials","labor"].map(c=>{const x=b[c];return `<div class="balance-mini"><b>${c==="materials"?"Υλικά":"Εργασία"}</b><strong>${fmt(Math.max(0,x.cash)+Math.max(0,x.credit))}</strong><small>Μετρητοίς: ${fmt(Math.max(0,x.cash))}</small><small>Επί πιστώσει: ${fmt(Math.max(0,x.credit))}</small>${x.cash<0||x.credit<0?`<small class="negative">Οφειλή μετρητοίς: ${fmt(Math.max(0,-x.cash))} · πίστωση: ${fmt(Math.max(0,-x.credit))}</small>`:""}</div>`}).join("")}
-function showPage(id){for(const x of ["companiesView","homeView","quarterView","otherView"])$(x).classList.toggle("hidden",x!==id);$("navigation").classList.toggle("hidden",id==="companiesView");document.querySelector(".year-control").classList.toggle("hidden",id==="companiesView")}
+function balanceCards(b,categories=["materials","labor"]){return categories.map(c=>{const x=b[c];return `<div class="balance-mini"><b>${c==="materials"?"Υλικά":"Εργασία"}</b><strong>${fmt(Math.max(0,x.cash)+Math.max(0,x.credit))}</strong><small>Μετρητοίς: ${fmt(Math.max(0,x.cash))}</small><small>Επί πιστώσει: ${fmt(Math.max(0,x.credit))}</small>${x.cash<0||x.credit<0?`<small class="negative">Οφειλή μετρητοίς: ${fmt(Math.max(0,-x.cash))} · πίστωση: ${fmt(Math.max(0,-x.credit))}</small>`:""}</div>`}).join("")}
+function showPage(id){currentPage=id;$("companyBar").classList.toggle("hidden",id==="companiesView");for(const x of ["companiesView","homeView","quarterView","otherView"])$(x).classList.toggle("hidden",x!==id);$("navigation").classList.toggle("hidden",id==="companiesView");document.querySelector(".year-control").classList.toggle("hidden",id==="companiesView")}
 function showCompanies(){showPage("companiesView");const list=$("companyList");list.replaceChildren();db.companies.forEach(c=>{const row=document.createElement("div");row.className="company-row";const b=document.createElement("button");b.textContent=c.name;b.onclick=()=>{db.active=c.id;save();renderHome()};const edit=document.createElement("button");edit.textContent="Μετονομασία";edit.onclick=()=>{const n=prompt("Όνομα εταιρείας",c.name)?.trim();if(n){c.name=n;save();showCompanies()}};row.append(b,edit);list.append(row)})}
 $("newCompany").onclick=()=>{const name=prompt("Όνομα εταιρείας")?.trim();if(name){db.companies.push({id:crypto.randomUUID(),name,funds:[],years:{}});save();showCompanies()}};
-function other(page){showPage("otherView");const el=$("otherContent");el.replaceChildren();$("otherTitle").textContent={expenses:"Δαπάνες",stats:"Στατιστικά",funds:"Φορείς"}[page];if(page==="stats"){stats();el.innerHTML='<p>Ποσοστό αρχικού ετήσιου προϋπολογισμού (16.820 €)</p>'+$("fundStats").innerHTML}else if(page==="funds"){const add=document.createElement("button");add.textContent="＋ Νέος φορέας";add.onclick=()=>{const n=prompt("Όνομα φορέα")?.trim();if(n&&!company().funds.includes(n)){company().funds.push(n);save();other(page)}};el.append(add);company().funds.forEach((f,i)=>{const row=document.createElement("div");row.className="company-row";const name=document.createElement("span");name.textContent=f;const b=document.createElement("button");b.textContent="Μετονομασία";b.onclick=()=>{const n=prompt("Όνομα φορέα",f)?.trim();if(n&&n!==f&&!company().funds.includes(n)){company().funds[i]=n;Object.values(company().years).forEach(y=>y.quarters.forEach(q=>q.expenses.forEach(e=>{if(e.fund===f)e.fund=n})));save();other(page)}};row.append(name,b);el.append(row)})}else{yearData().quarters.forEach((q,i)=>{const head=document.createElement("h2");head.textContent=qName(i);el.append(head);for(const c of ["materials","labor"]){const title=document.createElement("h3");title.textContent=c==="materials"?"Υλικά":"Εργασία";el.append(title);q.expenses.filter(e=>e.category===c).forEach(e=>{const b=document.createElement("button");b.className="company-row";b.textContent=e.description+" · "+fmt(e.amount)+" · "+(e.status==="draft"?"Πρόχειρη":"Οριστικοποιημένη");b.onclick=()=>{activeQuarter=i;viewExpense(e.id)};el.append(b)})}const b=document.createElement("button");b.textContent="Διαχείριση τριμήνου";b.onclick=()=>openQuarter(i);el.append(b)})}}
+function other(page){otherPage=page;rebuild(yearData());showPage("otherView");const el=$("otherContent");el.replaceChildren();$("otherTitle").textContent={expenses:"Δαπάνες",stats:"Στατιστικά",funds:"Φορείς",balances:"Υπόλοιπα"}[page];if(page==="balances"){renderFundBalances(el)}else if(page==="stats"){stats();el.innerHTML='<p>Ποσοστό αρχικού ετήσιου προϋπολογισμού (16.820 €)</p>'+$("fundStats").innerHTML}else if(page==="funds"){const add=document.createElement("button");add.textContent="＋ Νέος φορέας";add.onclick=()=>{const n=prompt("Όνομα φορέα")?.trim();if(n&&!company().funds.includes(n)){company().funds.push(n);save();other(page)}};el.append(add);company().funds.forEach((f,i)=>{const row=document.createElement("div");row.className="company-row";const name=document.createElement("span");name.textContent=f;const b=document.createElement("button");b.textContent="Μετονομασία";b.onclick=()=>{const n=prompt("Όνομα φορέα",f)?.trim();if(n&&n!==f&&!company().funds.includes(n)){const balances=manualBalances();if(Object.hasOwn(balances,f)){balances[n]=balances[f];delete balances[f];}company().funds[i]=n;Object.values(company().years).forEach(y=>y.quarters.forEach(q=>q.expenses.forEach(e=>{if(e.fund===f)e.fund=n})));save();other(page)}};row.append(name,b);el.append(row)})}else{yearData().quarters.forEach((q,i)=>{const head=document.createElement("h2");head.textContent=qName(i);el.append(head);for(const c of ["materials","labor"]){const title=document.createElement("h3");title.textContent=c==="materials"?"Υλικά":"Εργασία";el.append(title);q.expenses.filter(e=>e.category===c).forEach(e=>{const b=document.createElement("button");b.className="company-row";b.textContent=e.description+" · "+fmt(e.amount)+" · "+(e.status==="draft"?"Πρόχειρη":"Οριστικοποιημένη");b.onclick=()=>{activeQuarter=i;viewExpense(e.id)};el.append(b);const actions=document.createElement("div");actions.className="expense-actions";if(!q.closed){for(const [label,fn] of [["Επεξεργασία",editExpense],[e.status==="draft"?"Οριστικοποίηση":"Αναίρεση",e.status==="draft"?postExpense:undoExpense],["Διαγραφή",deleteExpense]]){const a=document.createElement("button");a.className="text-button";a.textContent=label;a.onclick=()=>{activeQuarter=i;fn(e.id)};actions.append(a)}}el.append(actions)})}const b=document.createElement("button");b.textContent="Διαχείριση τριμήνου";b.onclick=()=>openQuarter(i);el.append(b)})}}
 function viewExpense(id){const e=yearData().quarters[activeQuarter].expenses.find(x=>x.id===id);if(!e)return;$("detailContent").innerHTML=`<p><b>${escapeHTML(e.description)}</b> · ${fmt(e.amount)}</p><p>${e.category==="materials"?"Υλικά":"Εργασία"} · ${e.payment==="credit"?"Επί πιστώσει":"Μετρητοίς"}</p><p>${escapeHTML(e.date)} · ${escapeHTML(e.fund||"Χωρίς φορέα")}</p><p>${escapeHTML(e.notes||"")} ${escapeHTML(e.receiptName||"")}</p>${e.status==="draft"?projectionHTML(e):""}`;$("detailDialog").showModal()}
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{const p=b.dataset.page;if(p==="companies")showCompanies();else if(p==="home")renderHome();else other(p)});
+
+function refreshExpenses(){if(currentPage==="otherView")other(otherPage);else{renderQuarter();paintAnnual();}}
+function manualBalances(){const c=company();if(!c.manualBalances)c.manualBalances=Object.create(null);else if(Object.getPrototypeOf(c.manualBalances)!==null)c.manualBalances=Object.assign(Object.create(null),c.manualBalances);return c.manualBalances;}
+function renderFundBalances(el){const b=manualBalances(), total=document.createElement("h2");const update=()=>{total.textContent="Συνολικό υπόλοιπο: "+fmt(company().funds.reduce((sum,f)=>sum+(Number(b[f])||0),0));};el.append(total);const note=document.createElement("p");note.textContent="Ανεξάρτητα ποσά, χωρίς σύνδεση με τις δαπάνες.";el.append(note);company().funds.forEach(f=>{const row=document.createElement("label");row.className="company-row";const name=document.createElement("span");name.textContent=f;const input=document.createElement("input");input.type="number";input.step="0.01";input.value=b[f]??0;input.setAttribute("aria-label",f+" – υπόλοιπο σε ευρώ");input.onchange=()=>{const v=Number(input.value);if(!Number.isFinite(v))return;b[f]=Math.round(v*100)/100;input.value=b[f];save();update()};row.append(name,input);el.append(row)});update();}
+$("expenseCategory").onchange=()=>{activeCategory=$("expenseCategory").value;renderProjection()};
+$("companySettings").onclick=showCompanies;
