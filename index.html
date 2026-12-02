@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b45">
   <title>HN Manager</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-mark">HN</div>
-    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση · Ver. 5</span></div>
+    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση · Ver. 6</span></div>
     <div id="companyBar" class="company-bar hidden"><label>Εταιρεία <select id="companySelect"></select></label><button id="companySettings" type="button">⚙</button></div><div class="year-control"><label for="yearSelect">Έτος</label><select id="yearSelect"></select></div>
   </header>
 
   <main class="shell">
-    <section id="companiesView"><h1>Επιλογή εταιρείας</h1><div id="companyList"></div><button id="newCompany" class="primary-button">＋ Νέα εταιρεία</button></section><nav id="navigation" class="hidden"><button data-page="home">Επισκόπηση</button><button data-page="expenses">Δαπάνες</button><button data-page="stats">Στατιστικά</button><button data-page="funds">Φορείς</button><button data-page="registry">Μητρώα</button><button data-page="balances">Υπόλοιπα</button></nav><section id="otherView" class="hidden"><h1 id="otherTitle"></h1><div id="otherContent"></div></section><section id="homeView" class="hidden">
+    <section id="companiesView"><h1>Επιλογή εταιρείας</h1><div id="companyList"></div><button id="newCompany" class="primary-button">＋ Νέα εταιρεία</button></section><nav id="navigation" class="hidden"><button data-page="home">Επισκόπηση προϋπολογισμού</button><button data-page="expenses">Δαπάνες</button><button data-page="stats">Στατιστικά</button><button data-page="funds">Φορείς</button><button data-page="ales">ΑΛΕ</button><button data-page="allocations">Κατανομές</button><button data-page="balances">Υπόλοιπα</button></nav><section id="otherView" class="hidden"><h1 id="otherTitle"></h1><div id="otherContent"></div></section><section id="homeView" class="hidden">
       <div class="page-heading">
-        <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Ετήσιος προϋπολογισμός</h1></div>
+        <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Επισκόπηση προϋπολογισμού</h1></div>
         <span class="status-pill">Ενεργό έτος</span>
       </div>
       <div class="hidden"><div class="company-controls"><label>Εταιρεία </label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div></div><h2 id="companyHeading"></h2><div id="annualBreakdown" class="category-grid"></div><div class="summary-grid hidden">
@@ -87,7 +87,7 @@
   </dialog>
 
   <dialog id="detailDialog"><h2>Στοιχεία δαπάνης</h2><div id="detailContent"></div><button class="secondary-button" data-close="detailDialog">Κλείσιμο</button></dialog><div id="toast" class="toast" role="status"></div>
-  <footer>HN Manager · Ver. 5 · Δοκιμαστική έκδοση</footer>
-  <script src="app.js?v=5"></script>
+  <footer>HN Manager · Ver. 6 · Δοκιμαστική έκδοση</footer>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
