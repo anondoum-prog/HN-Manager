@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b45">
+  <title>HN Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">HN</div>
+    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση</span></div>
+    <div class="year-control"><label for="yearSelect">Έτος</label><select id="yearSelect"></select></div>
+  </header>
+
+  <main class="shell">
+    <section id="homeView">
+      <div class="page-heading">
+        <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Ετήσιος προϋπολογισμός</h1></div>
+        <span class="status-pill">Ενεργό έτος</span>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card"><span>Διαθέσιμα μετρητά</span><strong id="annualCash">3.364,00 €</strong></article>
+        <article class="summary-card"><span>Διαθέσιμη πίστωση</span><strong id="annualCredit">13.456,00 €</strong></article>
+        <article class="summary-card total-card"><span>Συνολικό ετήσιο υπόλοιπο</span><strong id="annualTotal">16.820,00 €</strong></article>
+      </div>
+      <div class="section-title"><div><p class="eyebrow">ΠΕΡΙΟΔΟΙ</p><h2>Επιλογή τριμήνου</h2></div></div>
+      <div class="quarter-grid" id="quarterGrid"></div>
+      <p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
+    </section>
+
+    <section id="quarterView" class="hidden">
+      <button class="back-button" id="backHome">← Αρχική</button>
+      <div class="page-heading">
+        <div><p class="eyebrow" id="quarterEyebrow">ΤΡΙΜΗΝΟ Α</p><h1 id="quarterTitle">Τρίμηνο Α</h1></div>
+        <span id="quarterStatus" class="status-pill">Σε εξέλιξη</span>
+      </div>
+      <div class="category-grid">
+        <article class="category-card">
+          <div class="category-head"><div class="category-icon">▦</div><div><h2>Υλικά</h2><span>Προϋπολογισμός τριμήνου: 2.960 €</span></div></div>
+          <div class="balance-row"><span>Μετρητά</span><strong id="materialsCash">592,00 €</strong></div>
+          <div class="balance-row"><span>Πίστωση</span><strong id="materialsCredit">2.368,00 €</strong></div>
+          <div class="balance-total"><span>Σύνολο</span><strong id="materialsTotal">2.960,00 €</strong></div>
+          <button class="primary-button add-expense" data-category="materials">＋ Καταχώρηση Δαπάνης</button>
+        </article>
+        <article class="category-card">
+          <div class="category-head"><div class="category-icon labor-icon">◷</div><div><h2>Εργασία</h2><span>Προϋπολογισμός τριμήνου: 1.245 €</span></div></div>
+          <div class="balance-row"><span>Μετρητά</span><strong id="laborCash">249,00 €</strong></div>
+          <div class="balance-row"><span>Πίστωση</span><strong id="laborCredit">996,00 €</strong></div>
+          <div class="balance-total"><span>Σύνολο</span><strong id="laborTotal">1.245,00 €</strong></div>
+          <button class="primary-button add-expense" data-category="labor">＋ Καταχώρηση Δαπάνης</button>
+        </article>
+      </div>
+      <div class="section-title list-heading"><div><p class="eyebrow">ΚΑΤΑΧΩΡΙΣΕΙΣ</p><h2>Δαπάνες τριμήνου</h2></div><span id="expenseCount" class="count-pill">0 δαπάνες</span></div>
+      <div id="expenseList" class="expense-list"></div>
+      <div class="finalize-panel">
+        <div><h2>Οριστικοποίηση τριμήνου</h2><p>Πριν το κλείσιμο θα δεις τα υπόλοιπα και τη μεταφορά τους στο επόμενο τρίμηνο.</p></div>
+        <button id="finalizeButton" class="secondary-button">Έλεγχος και οριστικοποίηση</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="expenseDialog">
+    <form id="expenseForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">ΝΕΑ ΚΑΤΑΧΩΡΙΣΗ</p><h2>Καταχώρηση Δαπάνης</h2></div><button type="button" class="icon-button" data-close="expenseDialog">✕</button></div>
+      <input type="hidden" id="expenseId">
+      <label>Περιγραφή<input id="description" required maxlength="100" placeholder="π.χ. Αγορά υλικών"></label>
+      <div class="form-row">
+        <label>Ποσό (€)<input id="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+        <label>Ημερομηνία<input id="expenseDate" type="date" required></label>
+      </div>
+      <label>Τρόπος πληρωμής<select id="paymentType"><option value="cash">Μετρητά</option><option value="credit">Επί πιστώσει</option></select></label>
+      <label>Φωτογραφία παραστατικού (από συλλογή)<input id="receipt" type="file" accept="image/*"></label>
+      <label>Σημειώσεις <span class="optional">(προαιρετικό)</span><textarea id="notes" rows="2" placeholder="Πρόσθετες πληροφορίες"></textarea></label>
+      <div class="dialog-actions"><button type="button" class="secondary-button" data-close="expenseDialog">Ακύρωση</button><button type="submit" class="primary-button">Αποθήκευση δαπάνης</button></div>
+      <p class="small-note">Σε αυτή την πρώτη δοκιμαστική έκδοση, τα δεδομένα αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
+    </form>
+  </dialog>
+
+  <dialog id="finalizeDialog">
+    <div class="dialog-heading"><div><p class="eyebrow">ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΚΛΕΙΣΙΜΑΤΟΣ</p><h2>Έλεγχος τριμήνου</h2></div><button type="button" class="icon-button" data-close="finalizeDialog">✕</button></div>
+    <p class="modal-intro" id="finalizeIntro"></p>
+    <div id="finalizeDetails"></div>
+    <div class="annual-preview"><span>Συνολικό ετήσιο υπόλοιπο μετά τη μεταφορά</span><strong id="previewAnnualTotal"></strong></div>
+    <div class="dialog-actions"><button class="secondary-button" data-close="finalizeDialog">Επιστροφή</button><button id="confirmFinalize" class="primary-button">Επιβεβαίωση οριστικοποίησης</button></div>
+    <p class="small-note">Η οριστικοποίηση κλειδώνει το τρίμηνο και μεταφέρει τα υπόλοιπα στο επόμενο. Στο τελευταίο τρίμηνο τα υπόλοιπα παραμένουν στο ιστορικό του έτους.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <footer>HN Manager · Πρώτη δοκιμαστική έκδοση</footer>
+  <script src="app.js"></script>
+</body>
+</html>
