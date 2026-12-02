@@ -5,29 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172b45">
   <title>HN Manager</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="topbar">
     <div class="brand-mark">HN</div>
-    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση</span></div>
+    <div class="brand-copy"><strong>HN Manager</strong><span>Οικονομική διαχείριση · Ver. 3</span></div>
     <div class="year-control"><label for="yearSelect">Έτος</label><select id="yearSelect"></select></div>
   </header>
 
   <main class="shell">
-    <section id="homeView">
+    <section id="companiesView"><h1>Επιλογή εταιρείας</h1><div id="companyList"></div><button id="newCompany" class="primary-button">＋ Νέα εταιρεία</button></section><nav id="navigation" class="hidden"><button data-page="home">Επισκόπηση</button><button data-page="expenses">Δαπάνες</button><button data-page="stats">Στατιστικά</button><button data-page="funds">Φορείς</button><button data-page="companies">Εταιρείες</button></nav><section id="otherView" class="hidden"><h1 id="otherTitle"></h1><div id="otherContent"></div></section><section id="homeView" class="hidden">
       <div class="page-heading">
         <div><p class="eyebrow">ΚΕΝΤΡΙΚΗ ΕΠΙΣΚΟΠΗΣΗ</p><h1>Ετήσιος προϋπολογισμός</h1></div>
         <span class="status-pill">Ενεργό έτος</span>
       </div>
-      <div class="company-controls"><label>Εταιρεία <select id="companySelect"></select></label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div><div class="summary-grid">
+      <div class="hidden"><div class="company-controls"><label>Εταιρεία <select id="companySelect"></select></label><button id="addCompany" class="secondary-button">＋ Νέα εταιρεία</button></div></div><h2 id="companyHeading"></h2><div id="annualBreakdown" class="category-grid"></div><div class="summary-grid hidden">
         <article class="summary-card"><span>Διαθέσιμα μετρητά</span><strong id="annualCash">3.364,00 €</strong></article>
         <article class="summary-card"><span>Διαθέσιμη πίστωση</span><strong id="annualCredit">13.456,00 €</strong></article>
         <article class="summary-card total-card"><span>Συνολικό ετήσιο υπόλοιπο</span><strong id="annualTotal">16.820,00 €</strong></article>
       </div>
       <div class="section-title"><div><p class="eyebrow">ΠΕΡΙΟΔΟΙ</p><h2>Επιλογή τριμήνου</h2></div></div>
-      <div class="quarter-grid" id="quarterGrid"></div><div class="category-grid"><article class="summary-card"><span>Υλικά · διαθέσιμο έτους</span><strong id="annualMaterials"></strong></article><article class="summary-card"><span>Εργασία · διαθέσιμο έτους</span><strong id="annualLabor"></strong></article></div><div class="summary-card stats"><h2>Στατιστικά φορέων</h2><button id="addFund" class="secondary-button">＋ Νέος φορέας</button><p>Ποσοστό του αρχικού ετήσιου προϋπολογισμού (16.820 €)</p><div id="fundStats"></div></div>
-      <p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
+      <div class="quarter-grid" id="quarterGrid"></div><div class="hidden"><span id="annualMaterials"></span><span id="annualLabor"></span><button id="addFund"></button><div id="fundStats"></div></div><p class="footnote">Τα ποσά της αρχικής κατανομής είναι 20% μετρητά και 80% πίστωση για κάθε κατηγορία.</p>
     </section>
 
     <section id="quarterView" class="hidden">
@@ -70,7 +69,7 @@
         <label>Ποσό (€)<input id="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
         <label>Ημερομηνία<input id="expenseDate" type="date" required></label>
       </div>
-      <label>Τρόπος πληρωμής<select id="paymentType"><option value="cash">Μετρητά</option><option value="credit">Επί πιστώσει</option></select></label>
+      <label>Τρόπος πληρωμής<select id="paymentType"><option value="credit" selected>Επί πιστώσει</option><option value="cash">Μετρητοίς</option></select></label>
       <label>Φορέας<select id="fundSelect"></select></label><label>Φωτογραφία παραστατικού (από συλλογή)<input id="receipt" type="file" accept="image/*"></label>
       <label>Σημειώσεις <span class="optional">(προαιρετικό)</span><textarea id="notes" rows="2" placeholder="Πρόσθετες πληροφορίες"></textarea></label>
       <div id="projectionBox" class="projection"></div><div class="dialog-actions"><button type="button" class="secondary-button" data-close="expenseDialog">Ακύρωση</button><button type="submit" class="primary-button">Αποθήκευση ως πρόχειρη</button></div>
@@ -87,8 +86,8 @@
     <p class="small-note">Η οριστικοποίηση κλειδώνει το τρίμηνο και μεταφέρει τα υπόλοιπα στο επόμενο. Στο τελευταίο τρίμηνο τα υπόλοιπα παραμένουν στο ιστορικό του έτους.</p>
   </dialog>
 
-  <div id="toast" class="toast" role="status"></div>
-  <footer>HN Manager · Ver. 2 · Δοκιμαστική έκδοση</footer>
-  <script src="app.js"></script>
+  <dialog id="detailDialog"><h2>Στοιχεία δαπάνης</h2><div id="detailContent"></div><button class="secondary-button" data-close="detailDialog">Κλείσιμο</button></dialog><div id="toast" class="toast" role="status"></div>
+  <footer>HN Manager · Ver. 3 · Δοκιμαστική έκδοση</footer>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
